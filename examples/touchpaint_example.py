@@ -5,14 +5,21 @@
 Touch paint example for HX83570 + FT5336 TFT Breakout
 """
 
+import sys
+
 import board
 import displayio
 import fourwire
+import supervisor
 from adafruit_hx8357 import HX8357
 
 import adafruit_ft5336
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = board.SPI()
 # for eyespi bff
@@ -25,6 +32,9 @@ tft_dc = board.D10
 display_bus = fourwire.FourWire(spi, command=tft_dc, chip_select=tft_cs)
 # display is rotated to align x, y with touch screen x, y
 display = HX8357(display_bus, width=320, height=480, rotation=90)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 i2c = board.I2C()  # uses board.SCL and board.SDA
 touch = adafruit_ft5336.Adafruit_FT5336(i2c)
